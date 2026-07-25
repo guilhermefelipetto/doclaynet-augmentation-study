@@ -1,0 +1,2 @@
+run,mode,train_json,seed,ims_per_batch,base_lr,max_iter,val,mAP,AP50,AP75,APs,APm,APl,train_time,notes
+baseline_10pct_seed42,baseline,train_10pct_seed42.json,42,16,0.02,15000,val_full,60.66,81.83,66.40,32.26,47.36,59.91,5:23:17,piloto - curva satura ~12k iters

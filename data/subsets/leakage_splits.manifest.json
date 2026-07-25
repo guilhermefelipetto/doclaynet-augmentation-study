@@ -1,0 +1,80 @@
+{
+  "source": "data/subsets/train_10pct_seed42.json",
+  "seed": 42,
+  "val_frac_target": 0.15,
+  "val_pages": 1570,
+  "leakage_pct": {
+    "doc": 0.0,
+    "page": 99.8
+  },
+  "val_docs_doc_arm": [
+    "0000016732-20-000111_20200924x10k.pdf",
+    "04-Durchbruchsliste.pdf",
+    "1001.0481.pdf",
+    "1001.0671.pdf",
+    "1001.0805.pdf",
+    "1001.1411.pdf",
+    "1001.2332.pdf",
+    "1001.2557.pdf",
+    "1001.2868.pdf",
+    "1001.3230.pdf",
+    "1001.3247.pdf",
+    "1001.4522.pdf",
+    "1001.5330.pdf",
+    "1002.0474.pdf",
+    "1002.1141.pdf",
+    "1002.2101.pdf",
+    "1002.3584.pdf",
+    "1104.1585.pdf",
+    "1501.05813.pdf",
+    "20110008728_AdobeOCR.pdf",
+    "20190243238_AdobeOCR.pdf",
+    "20200192221_AdobeOCR.pdf",
+    "2021Rulebook.pdf",
+    "5460919_AdobeOCR.pdf",
+    "7217493_AdobeOCR.pdf",
+    "8092656_AdobeOCR.pdf",
+    "DE-12-Abwassersammelstation-FAQ_1.pdf",
+    "EN-AA-000799-002-D-02_TAGC.pdf",
+    "EN-Lot1 Lot2 Vol1 Sec1 d4b itt en.pdf",
+    "EN-Lot1 Vol2 d4n contract en.pdf",
+    "EN-OJ_2021_DPR_23669_Invitation to tender.pdf",
+    "EN-Procurement Document 1 - Annex C Draft Model Framework Agreement for Provision of Services - Multiple Providers.pdf",
+    "EN-c4o1_fif_en.pdf.pdf",
+    "IT-1.Lettera d'invito.pdf",
+    "IT-3.Allegato I - Capitolato d'oneri - cover.pdf",
+    "NASDAQ_BOKF_2001.pdf",
+    "NASDAQ_CTSH_2004.pdf",
+    "NYSE_CYD_2013.pdf",
+    "NYSE_TKR_2011.pdf",
+    "PLAW-116publ38.pdf",
+    "WO2020210019A1.pdf",
+    "adora_l.pdf",
+    "airplane_flying_handbook.pdf",
+    "python_howto-sockets.pdf",
+    "python_installing.pdf",
+    "sg248422.pdf"
+  ],
+  "files": {
+    "doc_train": {
+      "path": "data/subsets/split_doc_train.json",
+      "images": 6046,
+      "annotations": 86505
+    },
+    "doc_val": {
+      "path": "data/subsets/split_doc_val.json",
+      "images": 1570,
+      "annotations": 20558
+    },
+    "page_train": {
+      "path": "data/subsets/split_page_train.json",
+      "images": 6046,
+      "annotations": 84961
+    },
+    "page_val": {
+      "path": "data/subsets/split_page_val.json",
+      "images": 1570,
+      "annotations": 22102
+    }
+  }
+}

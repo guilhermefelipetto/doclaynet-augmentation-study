@@ -1,0 +1,35 @@
+# venv (reconstruída via env/SETUP.md)
+.venv/
+
+# dataset (baixado à parte, ver README); só os manifestos das amostras
+# ficam no repo, que são pequenos e registram a proveniência dos subsets
+data/*
+!data/subsets
+data/subsets/*
+!data/subsets/*.manifest.json
+datasets/
+*.zip
+
+# saídas de treino
+output/
+outputs/
+*.pth
+events.out.tfevents.*
+
+# caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# material interno da disciplina, fora do repo publico
+CONTEXTO_PROJETO.md
+relatorio_criticas.pdf
+2206.01062v1.pdf
+
+# lixo de compilação do latex
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/main.pdf

@@ -1,0 +1,9 @@
+run,aug,seed,iter,mAP,AP50,AP75,done
+abl_all_s42,all,42,15000,58.21,82.97,63.52,True
+abl_all_s43,all,43,15000,58.19,83.18,63.72,True
+abl_conv_s42,conv,42,15000,61.01,82.17,67.02,True
+abl_geo_s42,geometric,42,15000,59.75,82.97,66.91,True
+abl_none_s42,none,42,15000,62.0,82.45,69.47,True
+abl_none_s43,none,43,15000,61.9,82.81,69.01,True
+abl_none_s44,none,44,15000,61.15,82.08,67.49,True
+abl_photo_s42,photometric,42,15000,62.2,82.79,68.52,True

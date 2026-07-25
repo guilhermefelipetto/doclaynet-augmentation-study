@@ -1,0 +1,5 @@
+arm,leakage_pct,eval_set,mAP,AP50,AP75
+doc,0.0,val_interno,62.91,83.62,68.38
+doc,0.0,val_oficial,61.30,80.53,67.78
+page,99.8,val_interno,81.35,92.64,87.66
+page,99.8,val_oficial,60.73,81.33,67.72
