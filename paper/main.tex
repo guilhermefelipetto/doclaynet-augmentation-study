@@ -31,21 +31,20 @@ Instituto de Matemática e Estatística, Universidade de São Paulo\\
 
 \begin{abstract}
 Os autores do DocLayNet especulam que seus baselines se beneficiariam de
-data augmentation, mas não realizam nenhum experimento nesse sentido, e é
-essa lacuna que este trabalho ataca. Treinamos o Mask R-CNN R50 do
+data augmentation, mas não realizam nenhum experimento nesse sentido, endo esta a lacuna que o presente estudo preenche, treinamos o Mask R-CNN R50 do
 Detectron2 sobre 11\% do dataset, amostrado por documento inteiro, na
 configuração do artigo original exceto pelo flip horizontal, que
 desabilitamos por ser inadequado a um domínio em que o texto tem
 orientação canônica, e medimos o efeito de três famílias de augmentation
 projetadas para documentos (geométrica, fotométrica e filtragem por
 convolução) contra um baseline treinado três vezes para estimar a barra de
-erro ($61{,}7 \pm 0{,}5$ de mAP). Nenhuma família melhora o resultado: a
+erro ($61{,}7 \pm 0{,}5$ de mAP). Nenhuma família melhora o resultado, a
 fotométrica fica dentro do ruído ($+0{,}5$), a de convolução na borda dele
 ($-0{,}7$) e a geométrica degrada o modelo de forma clara ($-1{,}9$), com o
 pipeline completo somando os efeitos ($-3{,}5$) em duas seeds praticamente
 coincidentes. A degradação se concentra no AP75, enquanto o AP50 permanece
 estável ou levemente superior ao baseline, o que indica perda de precisão
-de localização e não de capacidade de detecção. Reproduzimos ainda o
+de localização e não de capacidade de detecção, reproduzimos ainda o
 experimento de vazamento do artigo original acrescentando um controle em
 conjunto neutro, e particionar os mesmos dados por página em vez de por
 documento infla o mAP em 18{,}4 pontos embora os dois modelos sejam
@@ -66,11 +65,11 @@ uma diversidade de tipos de documento que seus antecessores gerados
 automaticamente, PubLayNet~\cite{zhong2019publaynet} e
 DocBank~\cite{li2020docbank}, não têm.
 
-O mérito do trabalho é claro e está na campanha de anotação e na ideia de
+O mérito do trabalho é claro, a campanha de anotação e a ideia de
 usar a concordância entre anotadores como teto de referência para o
 desempenho dos modelos, mas por ser um artigo de dataset ele deixa
 lacunas experimentais que os próprios autores admitem. Duas
-delas nos pareceram exploráveis com recursos modestos: na discussão da
+delas nos pareceram exploráveis com recursos modestos, na discussão da
 curva de aprendizado os autores afirmam que os modelos se beneficiariam de
 data augmentation entre outras melhorias, sem que nenhum experimento nesse
 sentido seja realizado no artigo, e o efeito de particionamento que eles
@@ -89,8 +88,7 @@ Todos os experimentos usam uma fração de 10\% do conjunto de treino,
 decisão amparada pela curva de aprendizado do próprio artigo (Figura~5
 de~\cite{pfitzmann2022doclaynet}), que mostra ganhos fortemente
 decrescentes com a fração dos dados. Código, configurações e seeds estão
-disponíveis como material
-suplementar\footnote{\url{https://github.com/guilhermefelipetto/doclaynet-augmentation-study}}.
+disponíveis como material suplementar\footnote{\url{https://github.com/guilhermefelipetto/doclaynet-augmentation-study}}.
 
 \section{Metodologia}
 
@@ -99,70 +97,27 @@ Seguimos o baseline principal do artigo original, o Mask
 R-CNN~\cite{he2017maskrcnn} com backbone ResNet-50~\cite{he2016resnet} e
 FPN~\cite{lin2017fpn}, implementado no Detectron2~\cite{wu2019detectron2}
 (config \texttt{mask\_rcnn\_R\_50\_FPN\_3x} do model zoo, pesos
-pré-treinados no COCO 2017~\cite{lin2014coco}). Treinamos com batch 16,
-learning rate 0{,}02 (o padrão do Detectron2 para esse batch), 15.000
-iterações ($\approx$31 épocas na fração usada), decaimento de LR em 10.000
-e 13.500, warmup de 1.000 iterações, em uma única GPU (RTX 3090), e a
-métrica é o mAP@0{,}5:0{,}95 de detecção via COCO API, idêntica à do
+pré-treinados no COCO 2017~\cite{lin2014coco}). Treinamos com batch 16, learning rate 0{,}02 (o padrão do Detectron2 para esse batch), 15.000 iterações ($\approx$31 épocas na fração usada), decaimento de LR em 10.000 e 13.500, warmup de 1.000 iterações, em uma única GPU (RTX 3090), e a métrica é o mAP@0{,}5:0{,}95 de detecção via COCO API, idêntica à do
 artigo original.
 
-A única alteração deliberada em relação à configuração do artigo é que o
-flip horizontal padrão do Detectron2 foi desabilitado em todas as rodadas,
-inclusive no baseline, porque documentos têm orientação canônica e texto
-espelhado simplesmente não ocorre no domínio. A decisão não é gratuita: em
-um piloto de calibração com o flip ligado o baseline rendeu 60{,}7 de mAP,
-e desligá-lo o levou a $61{,}7 \pm 0{,}5$, de modo que a primeira
-evidência a favor de augmentation consciente do domínio apareceu antes
-mesmo do experimento principal, sob a forma da remoção de uma
-transformação genérica que estava atrapalhando.
+A única alteração deliberada em relação à configuração do artigo é que o flip horizontal padrão do Detectron2 foi desabilitado em todas as rodadas, inclusive no baseline, porque documentos têm orientação canônica e texto espelhado simplesmente não ocorre no domínio. A decisão não é gratuita, em um piloto de calibração com o flip ligado o baseline rendeu 60{,}7 de mAP, e desligá-lo o levou a $61{,}7 \pm 0{,}5$, de modo que a primeira evidência a favor de augmentation consciente do domínio apareceu antes mesmo do experimento principal, sob a forma da remoção de uma transformação genérica que estava atrapalhando.
 
 \subsection{Amostragem de 10\% por documento inteiro}
-A fração de treino foi amostrada respeitando fronteiras de documento, de
-modo que ou todas as páginas de um PDF entram ou nenhuma entra. A amostra
-é estratificada por categoria de documento (relatórios financeiros,
-manuais, artigos científicos e assim por diante), com ordem sorteada por
-seed fixa (42), e documentos maiores que a cota inteira de sua categoria
-são excluídos, caso que ocorre uma única vez, no manual
-\texttt{refman-8.0-en.pdf}, que sozinho tem 5.579 páginas e responderia
-por cerca de 8\% do treino. O resultado são 7.616 páginas (10{,}98\%)
-distribuídas em 229 documentos, com composição de classes praticamente
-idêntica à do dataset completo, já que a classe Text representa 45{,}3\%
-das anotações na amostra contra 45{,}8\% no total, e a avaliação usa
-sempre o conjunto de validação completo, com 6.489 páginas. Amostrar por
-documento não é apenas higiene metodológica, é o que torna possível o
-experimento da Seção~\ref{sec:split}.
+A fração de treino foi amostrada respeitando fronteiras de documento, de modo que ou todas as páginas de um PDF entram ou nenhuma entra. A amostra é estratificada por categoria de documento (relatórios financeiros, manuais, artigos científicos e assim por diante), com ordem sorteada por seed fixa (42), e documentos maiores que a cota inteira de sua categoria são excluídos, caso que ocorre uma única vez, no manual \texttt{refman-8.0-en.pdf}, que sozinho tem 5.579 páginas e responderia por cerca de 8\% do treino. O resultado são 7.616 páginas (10{,}98\%) distribuídas em 229 documentos, com composição de classes praticamente idêntica à do dataset completo, já que a classe Text representa 45{,}3\% das anotações na amostra contra 45{,}8\% no total, e a avaliação usa sempre o conjunto de validação completo, com 6.489 páginas. Amostrar por documento não é apenas higiene metodológica, é o que torna possível o experimento da Seção~\ref{sec:split}.
 
 \subsection{Famílias de augmentation}\label{sec:familias}
 As transformações simulam defeitos plausíveis de digitalização e estão
 organizadas em três famílias, separadas pela natureza da operação que
 aplicam sobre a página:
 
-\textbf{Geométrica.} Uma única transformação afim por página, combinando
-rotação de $\pm3^\circ$, escala entre $0{,}95$ e $1{,}05$ e translação de
-até 2\%, imitando a página levemente torta de um scanner. O preenchimento
-das bordas é branco, já que papel é branco e preencher com preto criaria
-um artefato que não existe no domínio. Caixas e polígonos são
-transformados pela mesma matriz, e as bounding boxes são recalculadas a
-partir das máscaras transformadas.
+\textbf{Geométrica.} Uma única transformação afim por página, combinando rotação de $\pm3^\circ$, escala entre $0{,}95$ e $1{,}05$ e translação de até 2\%, imitando a página levemente torta de um scanner. O preenchimento das bordas é branco, já que papel é branco e preencher com preto criaria um artefato que não existe no domínio. Caixas e polígonos são transformados pela mesma matriz, e as bounding boxes são recalculadas a partir das máscaras transformadas.
 
-\textbf{Fotométrica.} Brilho, contraste, gamma e ruído gaussiano, cada um
-aplicado com probabilidade 0{,}5 e intensidade moderada, sem alterar a
-geometria da página.
+\textbf{Fotométrica.} Brilho, contraste, gamma e ruído gaussiano, cada um aplicado com probabilidade 0{,}5 e intensidade moderada, sem alterar a geometria da página.
 
-\textbf{Convolução.} Filtragem por kernel, incluindo borramento gaussiano,
-realce (sharpening) e morfologia matemática com elemento estruturante
-$2\times2$, em que a erosão engrossa o texto escuro simulando tinta
-espalhada e a dilatação o afina simulando toner fraco.
+\textbf{Convolução.} Filtragem por kernel, incluindo borramento gaussiano, realce (sharpening) e morfologia matemática com elemento estruturante $2\times2$, em que a erosão engrossa o texto escuro simulando tinta espalhada e a dilatação o afina simulando toner fraco.
 
 Descartamos deliberadamente o espelhamento e as rotações amplas, que
-violam a orientação canônica do domínio, o cutout e o mixup, que ao apagar
-ou misturar elementos de layout destroem a semântica da anotação, e a
-compressão JPEG com reamostragem, que introduz artefatos de codificação
-cuja interação com a filtragem por convolução seria difícil de isolar. A
-Figura~\ref{fig:aug} mostra o efeito visual de cada família sobre uma
-mesma página. Para a construção dessas famílias nos apoiamos na taxonomia
-de transformações de~\cite{shorten2019augmentation}, a mesma survey que o
-DocLayNet cita ao especular sobre o tema.
+violam a orientação canônica do domínio, o cutout e o mixup, que ao apagar ou misturar elementos de layout destroem a semântica da anotação, e a compressão JPEG com reamostragem, que introduz artefatos de codificação cuja interação com a filtragem por convolução seria difícil de isolar. A Figura~\ref{fig:aug} mostra o efeito visual de cada família sobre uma mesma página. Para a construção dessas famílias nos apoiamos na taxonomia de transformações de~\cite{shorten2019augmentation}, a mesma survey que o DocLayNet cita ao especular sobre o tema.
 
 \begin{figure*}[t]
   \centering
@@ -177,40 +132,25 @@ DocLayNet cita ao especular sobre o tema.
 \section{Experimentos e resultados}
 
 \subsection{Baseline e barra de erro}
-O baseline sem augmentation foi treinado três vezes mudando apenas a seed
-(42, 43 e 44), o que resultou em $61{,}68 \pm 0{,}46$ de mAP no conjunto
-de validação completo, e é essa barra de erro que serve de critério para
-julgar os deltas da ablação, em linha com a variação de cerca de 1 ponto
-que o artigo original reporta para cinco treinos. Para referência, o
-artigo obtém 72{,}4 de mAP treinando com 100\% dos dados, e nosso baseline
-fica cerca de 11 pontos abaixo disso usando 11\% do treino, um patamar
-acima do que a curva de aprendizado do artigo sugere para essa fração,
-diferença que atribuímos à amostragem estratificada por categoria e por
-documento inteiro. A Figura~\ref{fig:curva} mostra que o desempenho
-satura a partir de aproximadamente 12 mil iterações, o que justifica o
-orçamento de 15 mil adotado em todas as rodadas.
+O baseline sem augmentation foi treinado três vezes mudando apenas a seed (42, 43 e 44), o que resultou em $61{,}68 \pm 0{,}46$ de mAP no conjunto de validação completo, e é essa barra de erro que serve de critério para julgar os deltas da ablação, em linha com a variação de cerca de 1 ponto que o artigo original reporta para cinco treinos. Para referência, o artigo obtém 72{,}4 de mAP treinando com 100\% dos dados, e nosso baseline fica cerca de 11 pontos abaixo disso usando 11\% do treino, um patamar acima do que a curva de aprendizado do artigo sugere para essa fração, diferença que atribuímos à amostragem estratificada por categoria e por documento inteiro. A Figura~\ref{fig:curva} mostra que o desempenho satura a partir de aproximadamente 12 mil iterações, o que justifica o orçamento de 15 mil adotado em todas as rodadas.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figs/fig_learning_curve.pdf}
   \caption{Curva de aprendizado do treino piloto, ainda com o flip
   horizontal ligado, medida no val completo ao longo das iterações. A
-  saturação a partir de $\sim$12 mil iterações justifica o orçamento de 15
-  mil usado em todas as rodadas; o patamar de 60{,}7 é o que a remoção do
-  flip elevaria depois para $61{,}7 \pm 0{,}5$.}\label{fig:curva}
+  saturação a partir de $\sim$12 mil iterações justifica o orçamento de 15 mil usado em todas as rodadas; o patamar de 60{,}7 é o que a remoção do flip elevaria depois para $61{,}7 \pm 0{,}5$.}\label{fig:curva}
 \end{figure}
 
 \subsection{Ablação de data augmentation}\label{sec:ablacao}
 Cada família foi treinada isoladamente com configuração idêntica à do
-baseline, mudando apenas o pipeline de augmentation, e o pipeline completo
-foi treinado com duas seeds. A Tabela~\ref{tab:ablacao} e a
+baseline, mudando apenas o pipeline de augmentation, e o pipeline completo foi treinado com duas seeds. A Tabela~\ref{tab:ablacao} e a
 Figura~\ref{fig:ablacao} resumem os resultados.
 
 \begin{table}[t]
   \centering
   \caption{Ablação por família de augmentation. Baseline: média$\pm$desvio
-  de 3 seeds; ``todas'': média de 2 seeds; demais: 1 seed. Avaliação no
-  val completo.}\label{tab:ablacao}
+  de 3 seeds; ``todas'': média de 2 seeds; demais: 1 seed. Avaliação no val completo.}\label{tab:ablacao}
   \begin{tabular}{lcccc}
     \toprule
     Família & mAP & $\Delta$ & AP50 & AP75 \\
@@ -234,56 +174,24 @@ Figura~\ref{fig:ablacao} resumem os resultados.
   detecção.}\label{fig:ablacao}
 \end{figure*}
 
-Nenhuma família supera o baseline além da barra de erro, e a leitura dos
-deltas é bastante direta: a fotométrica ($+0{,}5$) fica dentro do ruído, a
-de convolução ($-0{,}7$) fica na borda dele, e a geométrica ($-1{,}9$,
-quase quatro vezes o desvio observado no baseline) é claramente
-prejudicial. O pipeline completo acumula os efeitos das três chegando a
-$-3{,}5$, com as duas seeds praticamente coincidentes (58{,}21 e 58{,}19),
-o que descarta a hipótese de azar de inicialização.
+Nenhuma família supera o baseline além da barra de erro, e a leitura dos deltas é bastante direta: a fotométrica ($+0{,}5$) fica dentro do ruído, a de convolução ($-0{,}7$) fica na borda dele, e a geométrica ($-1{,}9$, quase quatro vezes o desvio observado no baseline) é claramente prejudicial. O pipeline completo acumula os efeitos das três chegando a $-3{,}5$, com as duas seeds praticamente coincidentes (58{,}21 e 58{,}19), o que descarta a hipótese de azar de inicialização.
 
-O padrão fica mais interessante quando se separa o resultado por limiar de
-IoU, porque o AP50 não apenas resiste à augmentation como sobe de forma
-leve mas consistente, passando de 82{,}4 no baseline para 83{,}0 na
-família geométrica e 83{,}1 no pipeline completo, valores que ficam acima
-da barra de erro de $\pm0{,}4$ medida nesse indicador, enquanto o AP75 cai
-até 5 pontos. O modelo treinado com augmentation continua encontrando os
-elementos da página, e encontra até um pouco melhor, mas erra mais na hora
-de fechar a caixa em volta deles. A explicação é geométrica: ao rotacionar
-a página, a bounding box alinhada aos eixos recalculada sobre o conteúdo
-rotacionado é necessariamente mais folgada que a caixa original, o modelo
-aprende essa folga, e o conjunto de validação do DocLayNet é composto de
-páginas digitais perfeitamente alinhadas, de forma que ele acaba pagando o
-custo de uma robustez a um defeito que o conjunto de teste não tem.
+O padrão fica mais interessante quando se separa o resultado por limiar de IoU, porque o AP50 não apenas resiste à augmentation como sobe de forma leve mas consistente, passando de 82{,}4 no baseline para 83{,}0 na família geométrica e 83{,}1 no pipeline completo, valores que ficam acima da barra de erro de $\pm0{,}4$ medida nesse indicador, enquanto o AP75 cai até 5 pontos. O modelo treinado com augmentation continua encontrando os elementos da página, e encontra até um pouco melhor, mas erra mais na hora de fechar a caixa em volta deles. A explicação é geométrica: ao rotacionar a página, a bounding box alinhada aos eixos recalculada sobre o conteúdo rotacionado é necessariamente mais folgada que a caixa original, o modelo aprende essa folga, e o conjunto de validação do DocLayNet é composto de
+páginas digitais perfeitamente alinhadas, de forma que ele acaba pagando o custo de uma robustez a um defeito que o conjunto de teste não tem.
 
 Somando o experimento principal ao piloto de calibração, o quadro que
-emerge é de uma relação bastante estreita entre augmentation e domínio,
-porque desligar o flip horizontal, que é uma transformação genérica
-herdada do COCO, valeu $+1{,}0$ ponto de mAP, ao passo que nenhuma das
-famílias que projetamos especificamente para documentos conseguiu ganho
-comparável. Para o DocLayNet, feito de páginas renderizadas digitalmente e
-portanto livres de degradação, augmentation que simula defeitos de
-digitalização não ajuda, e a especulação dos autores não se sustenta no
-próprio dataset que eles construíram, ainda que continue plausível para
-documentos efetivamente escaneados.
+emerge é de uma relação bastante estreita entre augmentation e domínio, porque desligar o flip horizontal, que é uma transformação genérica herdada do COCO, valeu $+1{,}0$ ponto de mAP, ao passo que nenhuma das famílias que projetamos especificamente para documentos conseguiu ganho comparável. Para o DocLayNet, feito de páginas renderizadas digitalmente e portanto livres de degradação, augmentation que simula defeitos de digitalização não ajuda, e a especulação dos autores não se sustenta no próprio dataset que eles construíram, ainda que continue plausível para documentos efetivamente escaneados.
 
 \subsection{Vazamento: split por documento vs.\ por página}\label{sec:split}
 Documentos são conjuntos de páginas quase duplicadas, com as mesmas
 margens, os mesmos cabeçalhos e a mesma grade de layout, e o artigo
 original mostra na Tabela~4 que particionar o dataset por página,
-ignorando a qual documento cada página pertence, infla o mAP em cerca de
-10 pontos. Reproduzimos o experimento em escala reduzida acrescentando um
-controle que o artigo não tem.
+ignorando a qual documento cada página pertence, infla o mAP em cerca de 10 pontos. Reproduzimos o experimento em escala reduzida acrescentando um controle que o artigo não tem.
 
-Partimos das mesmas 7.616 páginas e produzimos dois pares treino/validação
-de tamanhos idênticos (6.046 e 1.570), variando somente o critério do
-corte: por documento, em que nenhum documento aparece nos dois lados e o
-vazamento é nulo, e por página, em que o sorteio ignora as fronteiras e
-99{,}8\% das páginas de validação acabam tendo páginas irmãs no treino.
+Partimos das mesmas 7.616 páginas e produzimos dois pares treino/validação de tamanhos idênticos (6.046 e 1.570), variando somente o critério do corte: por documento, em que nenhum documento aparece nos dois lados e o vazamento é nulo, e por página, em que o sorteio ignora as fronteiras e 99{,}8\% das páginas de validação acabam tendo páginas irmãs no treino.
 Treinamos o mesmo modelo com a mesma configuração e a mesma seed sobre
 cada braço e avaliamos os dois também no conjunto de validação oficial
-completo, que não compartilha documentos com nenhum dos treinos e funciona
-portanto como árbitro neutro.
+completo, que não compartilha documentos com nenhum dos treinos e funciona portanto como árbitro neutro.
 
 \begin{table}[t]
   \centering
@@ -310,85 +218,29 @@ portanto como árbitro neutro.
   capacidade.}\label{fig:split}
 \end{figure}
 
-O braço por página reporta $81{,}3$ de mAP em sua própria validação, ou
-seja, 18{,}4 pontos acima do braço por documento, e a inflação é ainda
-mais visível no AP75, que salta de 68{,}4 para 87{,}7 e denuncia caixas
-ajustadas com uma precisão que só se explica por memorização de layout.
+O braço por página reporta $81{,}3$ de mAP em sua própria validação, ou seja, 18{,}4 pontos acima do braço por documento, e a inflação é ainda mais visível no AP75, que salta de 68{,}4 para 87{,}7 e denuncia caixas ajustadas com uma precisão que só se explica por memorização de layout.
 No conjunto neutro, porém, os dois modelos colapsam para o mesmo
 desempenho, com 61{,}3 contra 60{,}7 de mAP e 67{,}8 contra 67{,}7 de
 AP75, diferenças que cabem inteiramente dentro da barra de erro do
-baseline. O efeito reproduz e amplifica o que o artigo original reporta,
-com cerca de 10 pontos lá contra 18{,}4 aqui, provavelmente porque nossa
-fração menor concentra mais páginas irmãs por documento, e o controle
-neutro fecha o argumento de uma forma que a tabela original não permitia:
-o ganho aparente é inteiramente ilusório, e nenhum dos dois modelos é
-melhor que o outro.
+baseline. O efeito reproduz e amplifica o que o artigo original reporta, com cerca de 10 pontos lá contra 18{,}4 aqui, provavelmente porque nossa fração menor concentra mais páginas irmãs por documento, e o controle neutro fecha o argumento de uma forma que a tabela original não permitia, o ganho aparente é inteiramente ilusório, e nenhum dos dois modelos é melhor que o outro.
 
 Vale notar que o braço por documento marca 61{,}3 no conjunto oficial,
 pouco abaixo dos $61{,}7 \pm 0{,}5$ do baseline principal, diferença
-esperada porque esse braço treina sobre 6.046 páginas em vez das 7.616 da
-amostra completa.
+esperada porque esse braço treina sobre 6.046 páginas em vez das 7.616 da amostra completa.
 
 \section{Discussão}
-Os dois experimentos apontam na mesma direção, que é a de que no DocLayNet
-as decisões de protocolo pesam mais sobre a métrica do que as intervenções
-que fizemos no treino. Desligar um flip inadequado ao domínio moveu o
-baseline mais do que qualquer família de augmentation conseguiu mover para
-cima, e trocar o critério de particionamento moveu a métrica 18 pontos sem
-tornar o modelo um ponto sequer melhor, o que sugere que o esforço de quem
-trabalha com esse dataset rende mais quando aplicado à escolha do que se
-mede e de como se separam os dados do que à busca por transformações
-adicionais no pipeline de treino.
+Os dois experimentos apontam na mesma direção, que é a de que no DocLayNet as decisões de protocolo pesam mais sobre a métrica do que as intervenções que fizemos no treino. Desligar um flip inadequado ao domínio moveu o baseline mais do que qualquer família de augmentation conseguiu mover para cima, e trocar o critério de particionamento moveu a métrica 18 pontos sem tornar o modelo um ponto sequer melhor, o que sugere que o esforço de quem trabalha com esse dataset rende mais quando aplicado à escolha do que se mede e de como se separam os dados do que à busca por transformações adicionais no pipeline de treino.
 
-Sobre a especulação dos autores, nossos resultados a contrariam no cenário
-do próprio dataset, e o mecanismo que encontramos é específico o bastante
-para valer como explicação e não apenas como constatação: a augmentation
-geométrica degrada a localização fina, medida pelo AP75, justamente porque
-o conjunto de teste não contém os defeitos que ela simula, de modo que
-todo o custo da robustez é pago sem que haja benefício correspondente a
-recuperar. Esse raciocínio tem uma consequência que nos parece a extensão
-mais natural deste trabalho, porque se a degradação vem do descompasso
-entre o que se simula no treino e o que existe no teste, então o
-resultado deveria se inverter em um benchmark de documentos efetivamente
-escaneados, e verificar isso exigiria apenas construir um conjunto de
-teste degradado a partir das mesmas páginas, aplicando as transformações
-que hoje só aparecem no treino.
+Sobre a especulação dos autores, nossos resultados a contrariam no cenário do próprio dataset, e o mecanismo que encontramos é específico o bastante para valer como explicação e não apenas como constatação: a augmentation geométrica degrada a localização fina, medida pelo AP75, justamente porque o conjunto de teste não contém os defeitos que ela simula, de modo que todo o custo da robustez é pago sem que haja benefício correspondente a recuperar. Esse raciocínio tem uma consequência que nos parece a extensão mais natural deste trabalho, porque se a degradação vem do descompasso entre o que se simula no treino e o que existe no teste, então o resultado deveria se inverter em um benchmark de documentos efetivamente escaneados, e verificar isso exigiria apenas construir um conjunto de teste degradado a partir das mesmas páginas, aplicando as transformações que hoje só aparecem no treino.
 
 Há também uma leitura mais geral que os dois experimentos sustentam
-juntos. A augmentation que funcionou no DocLayNet foi a que removemos, e a
-partição que inflou a métrica foi a que ignorou a estrutura do domínio, e
-em ambos os casos o erro estaria em tratar páginas de documento como se
-fossem imagens naturais quaisquer, o que é precisamente a hipótese
-implícita em usar configurações herdadas do COCO sem revisá-las. O
-DocLayNet acerta ao construir um dataset que respeita as particularidades
-do domínio, e nossos resultados sugerem que o mesmo cuidado precisa
-descer até o nível da configuração de treino e do protocolo de avaliação.
+juntos. A augmentation que funcionou no DocLayNet foi a que removemos, e a partição que inflou a métrica foi a que ignorou a estrutura do domínio, e em ambos os casos o erro estaria em tratar páginas de documento como se fossem imagens naturais quaisquer, o que é precisamente a hipótese implícita em usar configurações herdadas do COCO sem revisá-las. O DocLayNet acerta ao construir um dataset que respeita as particularidades do domínio, e nossos resultados sugerem que o mesmo cuidado precisa descer até o nível da configuração de treino e do protocolo de avaliação.
 
-As limitações do estudo são três. Os experimentos usam 10\% do conjunto de
-treino, de forma que o efeito das famílias pode mudar com mais dados,
-ainda que a direção do efeito geométrico seja consistente o bastante para
-não depender disso. As famílias isoladas foram treinadas com uma seed
-cada, e apenas o baseline e o pipeline completo têm réplicas, o que
-significa que os deltas individuais carregam mais incerteza do que a barra
-de erro do baseline sugere. E as intensidades das transformações, embora
-escolhidas para preservar a legibilidade da página, não passaram por busca
-de hiperparâmetros, de modo que não descartamos a existência de uma
-calibragem mais branda da família geométrica que fosse neutra em vez de
-prejudicial.
+As limitações do estudo são três. Os experimentos usam 10\% do conjunto de treino, de forma que o efeito das famílias pode mudar com mais dados, ainda que a direção do efeito geométrico seja consistente o bastante para não depender disso. As famílias isoladas foram treinadas com uma seed cada, e apenas o baseline e o pipeline completo têm réplicas, o que significa que os deltas individuais carregam mais incerteza do que a barra de erro do baseline sugere. E as intensidades das transformações, embora escolhidas para preservar a legibilidade da página, não passaram por busca de hiperparâmetros, de modo que não descartamos a existência de uma calibragem mais branda da família geométrica que fosse neutra em vez de prejudicial.
 
 \section{Conclusão}
 Implementamos e avaliamos, sobre uma fração controlada do DocLayNet, a
-sugestão de data augmentation deixada em aberto pelos autores do dataset,
-e reproduzimos seu experimento de vazamento acrescentando um controle em
-conjunto neutro. A augmentation orientada a defeitos de digitalização não
-melhora o Mask R-CNN em páginas digitais limpas, e a família geométrica
-chega a prejudicar a precisão de localização de forma clara, enquanto o
-particionamento por página infla a métrica em 18{,}4 pontos sem
-corresponder a qualquer ganho real de capacidade. Como trabalho futuro,
-avaliar as mesmas famílias sobre um conjunto de teste efetivamente
-degradado testaria diretamente a explicação que propomos, e estender o
-protocolo a detectores da família DETR~\cite{carion2020detr} atacaria o
-trabalho futuro declarado pelo próprio artigo original.
+sugestão de data augmentation deixada em aberto pelos autores do dataset, e reproduzimos seu experimento de vazamento acrescentando um controle em conjunto neutro. A augmentation orientada a defeitos de digitalização não melhora o Mask R-CNN em páginas digitais limpas, e a família geométrica chega a prejudicar a precisão de localização de forma clara, enquanto o particionamento por página infla a métrica em 18{,}4 pontos sem corresponder a qualquer ganho real de capacidade. Como trabalho futuro, avaliar as mesmas famílias sobre um conjunto de teste efetivamente degradado testaria diretamente a explicação que propomos, e estender o protocolo a detectores da família DETR~\cite{carion2020detr} atacaria o trabalho futuro declarado pelo próprio artigo original.
 
 \bibliographystyle{plain}
 \bibliography{refs}
