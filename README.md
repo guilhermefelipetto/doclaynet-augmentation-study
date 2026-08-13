@@ -7,6 +7,8 @@ escaneado: geométrica (afim leve com fundo branco), fotométrica (brilho,
 contraste, gamma, ruído) e filtros por convolução (blur, sharpen,
 erosão/dilatação).
 
+[Read the paper](https://github.com/guilhermefelipetto/doclaynet-augmentation-study/blob/main/paper.pdf)
+
 ## O que é cada arquivo
 
 - `env/SETUP.md`: como montar o ambiente (Detectron2 0.6, torch 1.10, CUDA 11.3)
